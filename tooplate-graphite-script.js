@@ -350,6 +350,46 @@ document.addEventListener('keydown', (e) => {
    }
 });
 
+const itineraryViewer = document.getElementById('itineraryViewer');
+const itineraryFrame = itineraryViewer.querySelector('.itinerary-pdf');
+const itineraryViewerTitle = document.getElementById('itineraryViewerTitle');
+const itineraryNewTab = itineraryViewer.querySelector('.itinerary-new-tab');
+
+document.querySelectorAll('.itinerary-open').forEach(button => {
+   button.addEventListener('click', () => {
+      const pdfPath = button.dataset.pdf;
+      if (!pdfPath) {
+         console.error('Itinerary is missing its PDF path.');
+         return;
+      }
+
+      const pdfUrl = new URL(pdfPath, window.location.href).href;
+      itineraryViewerTitle.textContent = button.dataset.title || 'Travel itinerary';
+      itineraryNewTab.href = pdfUrl;
+      itineraryFrame.src = `${pdfUrl}#toolbar=1&navpanes=0&view=FitH`;
+
+      if (typeof itineraryViewer.showModal === 'function') {
+         itineraryViewer.showModal();
+      } else {
+         window.open(pdfUrl, '_blank', 'noopener');
+      }
+   });
+});
+
+itineraryViewer.querySelector('.itinerary-viewer-close').addEventListener('click', () => {
+   itineraryViewer.close();
+});
+
+itineraryViewer.addEventListener('click', event => {
+   if (event.target === itineraryViewer) {
+      itineraryViewer.close();
+   }
+});
+
+itineraryViewer.addEventListener('close', () => {
+   itineraryFrame.src = 'about:blank';
+});
+
 // Initialize on page load
 initSlider();
 
