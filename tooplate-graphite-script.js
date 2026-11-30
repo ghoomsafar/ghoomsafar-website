@@ -351,9 +351,170 @@ document.addEventListener('keydown', (e) => {
 });
 
 const itineraryViewer = document.getElementById('itineraryViewer');
-const itineraryFrame = itineraryViewer.querySelector('.itinerary-pdf');
 const itineraryViewerTitle = document.getElementById('itineraryViewerTitle');
 const itineraryNewTab = itineraryViewer.querySelector('.itinerary-new-tab');
+const itineraryViewport = itineraryViewer.querySelector('.itinerary-pdf-viewport');
+const itineraryPages = itineraryViewer.querySelector('.itinerary-pdf-pages');
+const itineraryCanvas = itineraryViewer.querySelector('.itinerary-pdf-canvas');
+const itineraryStatus = itineraryViewer.querySelector('.itinerary-pdf-status');
+const itineraryCurrentPage = itineraryViewer.querySelector('.itinerary-current-page');
+const itineraryTotalPages = itineraryViewer.querySelector('.itinerary-total-pages');
+const itineraryPageButtons = itineraryViewer.querySelectorAll('[data-page-step]');
+const itineraryZoomButtons = itineraryViewer.querySelectorAll('[data-zoom-step]');
+const itineraryZoomLevel = itineraryViewer.querySelector('.itinerary-zoom-level');
+
+let pdfjsModulePromise;
+let currentPdfDocument = null;
+let currentPdfLoadingTask = null;
+let activePdfRenderTask = null;
+let pdfRenderQueue = Promise.resolve();
+let pdfViewerGeneration = 0;
+let pdfPageRenderGeneration = 0;
+let pdfZoomFactor = 1;
+let pdfActivePage = 1;
+let pdfFitScale = 1;
+let pdfResizeTimeout;
+
+function setItineraryStatus(message, isError = false) {
+   itineraryStatus.textContent = message;
+   itineraryStatus.hidden = !message;
+   itineraryStatus.dataset.error = String(isError);
+}
+
+function updateItineraryControls() {
+   itineraryCurrentPage.textContent = currentPdfDocument ? String(pdfActivePage) : '—';
+   itineraryTotalPages.textContent = currentPdfDocument ? String(currentPdfDocument.numPages) : '—';
+   itineraryPageButtons.forEach(button => {
+      const step = Number(button.dataset.pageStep);
+      button.disabled = !currentPdfDocument || (step < 0 && pdfActivePage <= 1) ||
+         (step > 0 && pdfActivePage >= currentPdfDocument.numPages);
+   });
+   itineraryZoomButtons.forEach(button => {
+      const step = Number(button.dataset.zoomStep);
+      button.disabled = !currentPdfDocument || (step < 0 && pdfZoomFactor <= 0.7) ||
+         (step > 0 && pdfZoomFactor >= 2.5);
+   });
+   itineraryZoomLevel.textContent = `${Math.round(pdfZoomFactor * 100)}%`;
+   itineraryCanvas.setAttribute(
+      'aria-label',
+      currentPdfDocument ? `Page ${pdfActivePage} of ${currentPdfDocument.numPages}` : 'Itinerary page'
+   );
+}
+
+function stopItineraryPdf() {
+   pdfViewerGeneration += 1;
+   activePdfRenderTask?.cancel();
+   activePdfRenderTask = null;
+   if (currentPdfLoadingTask) {
+      currentPdfLoadingTask.destroy().catch(error => {
+         console.error('Unable to stop itinerary PDF loading.', error);
+      });
+   }
+   currentPdfLoadingTask = null;
+   currentPdfDocument = null;
+   itineraryCanvas.width = 0;
+   itineraryCanvas.height = 0;
+   pdfActivePage = 1;
+   pdfZoomFactor = 1;
+   updateItineraryControls();
+}
+
+function renderItineraryPage(generation = pdfViewerGeneration) {
+   const renderGeneration = ++pdfPageRenderGeneration;
+   activePdfRenderTask?.cancel();
+   const renderPromise = pdfRenderQueue.then(() => {
+      if (renderGeneration !== pdfPageRenderGeneration) return;
+      return renderItineraryPageNow(generation, renderGeneration);
+   });
+   pdfRenderQueue = renderPromise.catch(() => undefined);
+   return renderPromise;
+}
+
+async function renderItineraryPageNow(generation, renderGeneration) {
+   if (!currentPdfDocument) return;
+   if (generation !== pdfViewerGeneration || renderGeneration !== pdfPageRenderGeneration || !itineraryViewer.open) return;
+   setItineraryStatus(`Rendering page ${pdfActivePage} of ${currentPdfDocument.numPages}…`);
+   let renderTask;
+
+   try {
+      const pdfPage = await currentPdfDocument.getPage(pdfActivePage);
+      if (generation !== pdfViewerGeneration || renderGeneration !== pdfPageRenderGeneration || !itineraryViewer.open) return;
+
+      const baseViewport = pdfPage.getViewport({ scale: 1 });
+      const availableWidth = Math.max(240, itineraryViewport.clientWidth - 40);
+      pdfFitScale = Math.min(1.75, availableWidth / baseViewport.width);
+      const viewport = pdfPage.getViewport({ scale: pdfFitScale * pdfZoomFactor });
+      const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+      const context = itineraryCanvas.getContext('2d', { alpha: false });
+
+      if (!context) throw new Error('Canvas rendering is unavailable in this browser.');
+
+      itineraryCanvas.width = Math.ceil(viewport.width * outputScale);
+      itineraryCanvas.height = Math.ceil(viewport.height * outputScale);
+      itineraryCanvas.style.width = `${viewport.width}px`;
+      itineraryCanvas.style.height = `${viewport.height}px`;
+      itineraryViewport.scrollTop = 0;
+      itineraryViewport.scrollLeft = 0;
+
+      renderTask = pdfPage.render({
+         canvasContext: context,
+         viewport,
+         transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0],
+         background: '#ffffff'
+      });
+      activePdfRenderTask = renderTask;
+      await renderTask.promise;
+      if (generation === pdfViewerGeneration) setItineraryStatus('');
+   } catch (error) {
+      if (generation !== pdfViewerGeneration || renderGeneration !== pdfPageRenderGeneration ||
+          error?.name === 'RenderingCancelledException') return;
+      console.error('Unable to render itinerary PDF page.', error);
+      setItineraryStatus('This page could not be displayed. Try again or use “Open in new tab”.', true);
+   } finally {
+      if (activePdfRenderTask === renderTask) activePdfRenderTask = null;
+   }
+}
+
+async function openItineraryPdf(pdfUrl) {
+   stopItineraryPdf();
+   const generation = pdfViewerGeneration;
+   setItineraryStatus('Loading itinerary…');
+
+   try {
+      pdfjsModulePromise ||= import('./vendor/pdfjs/pdf.mjs');
+      const pdfjsLib = await pdfjsModulePromise;
+      if (generation !== pdfViewerGeneration || !itineraryViewer.open) return;
+
+      pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.mjs', document.baseURI).href;
+      const loadingTask = pdfjsLib.getDocument({
+         url: pdfUrl,
+         cMapUrl: new URL('vendor/pdfjs/cmaps/', document.baseURI).href,
+         cMapPacked: true,
+         standardFontDataUrl: new URL('vendor/pdfjs/standard_fonts/', document.baseURI).href,
+         wasmUrl: new URL('vendor/pdfjs/wasm/', document.baseURI).href
+      });
+      currentPdfLoadingTask = loadingTask;
+      loadingTask.onProgress = ({ loaded, total }) => {
+         if (generation !== pdfViewerGeneration || !total) return;
+         setItineraryStatus(`Loading itinerary… ${Math.round((loaded / total) * 100)}%`);
+      };
+
+      const pdfDocument = await loadingTask.promise;
+      if (generation !== pdfViewerGeneration || currentPdfLoadingTask !== loadingTask || !itineraryViewer.open) {
+         await loadingTask.destroy();
+         return;
+      }
+
+      currentPdfDocument = pdfDocument;
+      pdfActivePage = 1;
+      updateItineraryControls();
+      await renderItineraryPage(generation);
+   } catch (error) {
+      if (generation !== pdfViewerGeneration || !itineraryViewer.open) return;
+      console.error('Unable to load itinerary PDF.', error);
+      setItineraryStatus('This itinerary could not be loaded. Please try again or open it in a new tab.', true);
+   }
+}
 
 document.querySelectorAll('.itinerary-open').forEach(button => {
    button.addEventListener('click', () => {
@@ -366,10 +527,10 @@ document.querySelectorAll('.itinerary-open').forEach(button => {
       const pdfUrl = new URL(pdfPath, window.location.href).href;
       itineraryViewerTitle.textContent = button.dataset.title || 'Travel itinerary';
       itineraryNewTab.href = pdfUrl;
-      itineraryFrame.src = `${pdfUrl}#toolbar=1&navpanes=0&view=FitH`;
 
       if (typeof itineraryViewer.showModal === 'function') {
          itineraryViewer.showModal();
+         openItineraryPdf(pdfUrl);
       } else {
          window.open(pdfUrl, '_blank', 'noopener');
       }
@@ -386,8 +547,39 @@ itineraryViewer.addEventListener('click', event => {
    }
 });
 
+itineraryPageButtons.forEach(button => {
+   button.addEventListener('click', () => {
+      if (!currentPdfDocument) return;
+      pdfActivePage = Math.max(1, Math.min(
+         currentPdfDocument.numPages,
+         pdfActivePage + Number(button.dataset.pageStep)
+      ));
+      updateItineraryControls();
+      renderItineraryPage();
+   });
+});
+
+itineraryZoomButtons.forEach(button => {
+   button.addEventListener('click', () => {
+      if (!currentPdfDocument) return;
+      pdfZoomFactor = Math.max(0.7, Math.min(
+         2.5,
+         pdfZoomFactor + Number(button.dataset.zoomStep) * 0.15
+      ));
+      updateItineraryControls();
+      renderItineraryPage();
+   });
+});
+
+window.addEventListener('resize', () => {
+   if (!itineraryViewer.open || !currentPdfDocument) return;
+   window.clearTimeout(pdfResizeTimeout);
+   pdfResizeTimeout = window.setTimeout(() => renderItineraryPage(), 120);
+});
+
 itineraryViewer.addEventListener('close', () => {
-   itineraryFrame.src = 'about:blank';
+   stopItineraryPdf();
+   setItineraryStatus('Choose an itinerary to begin.');
 });
 
 // Initialize on page load

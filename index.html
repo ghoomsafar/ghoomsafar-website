@@ -766,7 +766,24 @@ Overall, a really well-organized trip, and we’d happily book with them again.<
                     <button class="itinerary-viewer-close" type="button" aria-label="Close itinerary viewer">×</button>
                 </div>
             </div>
-            <iframe class="itinerary-pdf" title="Travel itinerary PDF" src="about:blank"></iframe>
+            <div class="itinerary-pdf-toolbar" role="toolbar" aria-label="PDF controls">
+                <div class="itinerary-page-controls">
+                    <button class="itinerary-page-button" type="button" data-page-step="-1" aria-label="Previous page" disabled>‹</button>
+                    <span class="itinerary-page-count" aria-live="polite">Page <span class="itinerary-current-page">—</span> of <span class="itinerary-total-pages">—</span></span>
+                    <button class="itinerary-page-button" type="button" data-page-step="1" aria-label="Next page" disabled>›</button>
+                </div>
+                <div class="itinerary-zoom-controls" aria-label="Zoom controls">
+                    <button class="itinerary-zoom-button" type="button" data-zoom-step="-1" aria-label="Zoom out" disabled>−</button>
+                    <span class="itinerary-zoom-level" aria-live="polite">100%</span>
+                    <button class="itinerary-zoom-button" type="button" data-zoom-step="1" aria-label="Zoom in" disabled>+</button>
+                </div>
+            </div>
+            <div class="itinerary-pdf-viewport" tabindex="0" role="region" aria-label="PDF page">
+                <div class="itinerary-pdf-pages">
+                    <canvas class="itinerary-pdf-canvas" aria-label="Itinerary page"></canvas>
+                </div>
+                <p class="itinerary-pdf-status" role="status" aria-live="polite">Choose an itinerary to begin.</p>
+            </div>
         </dialog>
     </main>
 
