@@ -3541,3 +3541,178 @@ nav a.nav-cta:hover {
 		transition: none;
 	}
 }
+
+.trip-form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 13px 12px;
+}
+
+.contact-form {
+	max-height: min(680px, 78vh);
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-color: rgba(75, 157, 169, 0.65) rgba(91, 77, 48, 0.08);
+	scrollbar-width: thin;
+}
+
+.contact-form::-webkit-scrollbar {
+	width: 8px;
+}
+
+.contact-form::-webkit-scrollbar-track {
+	background: rgba(91, 77, 48, 0.08);
+	border-radius: 8px;
+}
+
+.contact-form::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background: rgba(75, 157, 169, 0.65);
+	background-clip: padding-box;
+}
+
+.trip-form-grid .form-group[hidden] {
+	display: none;
+}
+
+.trip-form-grid .form-group {
+	min-width: 0;
+	gap: 6px;
+}
+
+.trip-form-grid .form-group.full-width,
+.flight-booking-field {
+	grid-column: 1 / -1;
+}
+
+.trip-form-grid .form-group label,
+.flight-booking-field legend {
+	color: var(--gs-ink);
+	font-size: 10px;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	text-transform: none;
+}
+
+.trip-form-grid .form-group label span {
+	margin-left: 2px;
+	color: #c74736;
+	font-weight: 700;
+}
+
+.trip-form-grid .form-group input,
+.trip-form-grid .form-group select {
+	width: 100%;
+	min-width: 0;
+	height: 42px;
+	padding: 0 13px;
+	border: 1px solid transparent;
+	border-radius: 999px;
+	background: rgba(245, 245, 245, 0.94);
+	color: var(--gs-ink);
+	font: inherit;
+	font-size: 12px;
+}
+
+.trip-form-grid .form-group input::placeholder {
+	color: #9299a1;
+	opacity: 1;
+}
+
+.trip-form-grid .form-group input:focus,
+.trip-form-grid .form-group select:focus {
+	border-color: var(--gs-teal);
+	background: #fffdf1;
+	box-shadow: 0 0 0 3px rgba(75, 157, 169, 0.12);
+	outline: none;
+}
+
+.trip-form-grid .form-group select:invalid {
+	color: #9299a1;
+}
+
+.flight-booking-field {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.flight-booking-field legend {
+	float: left;
+	margin-right: auto;
+	padding: 0;
+}
+
+.flight-booking-field label {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	color: var(--gs-ink);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.flight-booking-field input {
+	width: 14px;
+	height: 14px;
+	margin: 0;
+	accent-color: var(--gs-teal);
+}
+
+.contact-form .submit-btn {
+	width: 100%;
+	min-height: 44px;
+	margin-top: 0;
+	padding: 11px 20px;
+	align-self: stretch;
+	border: 0;
+	border-radius: 999px;
+	background: var(--gs-orange);
+	clip-path: none;
+	font-size: 13px;
+	letter-spacing: 0.02em;
+	text-transform: none;
+}
+
+.contact-form .submit-btn:hover:not(:disabled) {
+	background: var(--gs-teal);
+	color: #fff;
+}
+
+.contact-form .submit-btn:disabled {
+	cursor: wait;
+	opacity: 0.72;
+}
+
+@media (max-width: 420px) {
+	.contact-form {
+		max-height: none;
+		overflow-y: visible;
+		padding: 18px;
+	}
+
+	.trip-form-grid {
+		gap: 12px 9px;
+	}
+
+	.trip-form-grid .form-group label,
+	.flight-booking-field legend {
+		font-size: 9px;
+	}
+
+	.trip-form-grid .form-group input,
+	.trip-form-grid .form-group select {
+		height: 40px;
+		padding-inline: 11px;
+		font-size: 11px;
+	}
+
+	.flight-booking-field {
+		gap: 10px;
+	}
+}

@@ -90,8 +90,8 @@ Free HTML CSS Template
                 <a href="#home" class="active">Home</a>
                 <a href="#services">Compass Box</a>
                 <a href="#geography">Geography</a>
-                <a href="#portfolio">Journeys</a>
-                <a href="#itineraries">Itineraries</a>
+                <a href="#portfolio">Safar Stories</a>
+                <a href="#itineraries">Itinerary Journal</a>
                 <a href="#about">Our Story</a>
                 <a href="#contact" class="nav-cta">Plan a trip</a>
             </nav>
@@ -703,25 +703,69 @@ Overall, a really well-organized trip, and we’d happily book with them again.<
                     </div>
                 </div>
                 <form class="contact-form" id="contactForm" action="https://formspree.io/f/mbdzjkvd" method="post">
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="name">Your Name</label>
-                            <input type="text" id="name" name="name" required>
+                    <div class="trip-form-grid">
+                        <div class="form-group full-width">
+                            <label for="name">Name<span aria-hidden="true">*</span></label>
+                            <input type="text" id="name" name="name" autocomplete="name" placeholder="Enter your name" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="email">Email Address<span aria-hidden="true">*</span></label>
+                            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="Enter email address" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Enter a valid email address, such as name@example.com." required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="contactNumber">Contact Number<span aria-hidden="true">*</span></label>
+                            <input type="tel" id="contactNumber" name="contact_number" autocomplete="tel" inputmode="tel" placeholder="+91 | 000 000 0000" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="destination">Destination<span aria-hidden="true">*</span></label>
+                            <select id="destination" name="destination" required>
+                                <option value="" selected disabled>Select destination</option>
+                                <option>Bali</option>
+                                <option>Dubai</option>
+                                <option>Georgia</option>
+                                <option>Japan</option>
+                                <option>Malaysia</option>
+                                <option>Maldives</option>
+                                <option>Mauritius</option>
+                                <option>Oman</option>
+                                <option>Singapore</option>
+                                <option>Sri Lanka</option>
+                                <option>Thailand</option>
+                                <option>Vietnam</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width" id="customDestinationGroup" hidden>
+                            <label for="customDestination">Enter your destination<span aria-hidden="true">*</span></label>
+                            <input type="text" id="customDestination" name="custom_destination" placeholder="Type your destination" disabled>
                         </div>
                         <div class="form-group">
-                            <label for="email">Your Email</label>
-                            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Enter a valid email address, such as name@example.com." required>
+                            <label for="adults">No. of Adults<span aria-hidden="true">*</span></label>
+                            <input type="number" id="adults" name="adults" min="1" step="1" inputmode="numeric" placeholder="00" required>
                         </div>
+                        <div class="form-group">
+                            <label for="children">No. of Kids<span aria-hidden="true">*</span></label>
+                            <input type="number" id="children" name="children" min="0" step="1" inputmode="numeric" placeholder="00" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="travelDate">Travelling On</label>
+                            <input type="date" id="travelDate" name="travel_date">
+                        </div>
+                        <div class="form-group">
+                            <label for="nights">No. of Nights</label>
+                            <input type="number" id="nights" name="nights" min="1" step="1" inputmode="numeric" placeholder="00">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="departureCity">Departure City</label>
+                            <input type="text" id="departureCity" name="departure_city" autocomplete="address-level2" placeholder="Enter your city">
+                        </div>
+                        <fieldset class="flight-booking-field full-width">
+                            <legend>Are your flights already booked?</legend>
+                            <label><input type="radio" name="flights_booked" value="Yes"> Yes</label>
+                            <label><input type="radio" name="flights_booked" value="No"> No</label>
+                        </fieldset>
                     </div>
-                    <div class="form-group full-width">
-                        <label for="subject">Destination / Travel Plan</label>
-                        <input type="text" id="subject" name="subject" required>
-                    </div>
-                    <div class="form-group full-width">
-                        <label for="message">Tell Us About Your Trip</label>
-                        <textarea id="message" name="message" required></textarea>
-                    </div>
-                    <button type="submit" class="submit-btn">Design My Journey</button>
+                    <button type="submit" class="submit-btn">Submit</button>
                 </form>
                 <div class="form-success" id="formSuccess" role="status" aria-live="polite">
                     <div class="success-icon">✈</div>

@@ -203,6 +203,20 @@ if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-mot
 
 const contactForm = document.getElementById('contactForm');
 const formSuccess = document.getElementById('formSuccess');
+const destinationSelect = document.getElementById('destination');
+const customDestinationGroup = document.getElementById('customDestinationGroup');
+const customDestinationInput = document.getElementById('customDestination');
+
+function updateCustomDestinationField() {
+    const isOtherDestination = destinationSelect.value === 'Other';
+    customDestinationGroup.hidden = !isOtherDestination;
+    customDestinationInput.disabled = !isOtherDestination;
+    customDestinationInput.required = isOtherDestination;
+    if (!isOtherDestination) customDestinationInput.value = '';
+}
+
+destinationSelect.addEventListener('change', updateCustomDestinationField);
+contactForm.addEventListener('reset', () => window.setTimeout(updateCustomDestinationField, 0));
 
 contactForm.addEventListener('submit', async function(e) {
     e.preventDefault();
