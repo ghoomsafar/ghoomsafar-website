@@ -3048,14 +3048,14 @@ nav a.nav-cta:hover {
 }
 
 .itinerary-card:hover {
-	transform: translateY(-5px) rotate(-0.4deg);
 	box-shadow: 4px 9px 0 rgba(87, 73, 42, 0.07), 0 20px 34px rgba(42, 42, 42, 0.12);
 }
 
 .itinerary-card-cover {
 	position: relative;
 	display: flex;
-	min-height: 160px;
+	height: 200px;
+	min-height: 200px;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
@@ -3112,9 +3112,10 @@ nav a.nav-cta:hover {
 .itinerary-cover-destination {
 	position: relative;
 	font-family: var(--gs-serif);
-	font-size: clamp(34px, 5vw, 46px);
+	font-size: clamp(32px, 3.8vw, 40px);
 	font-weight: 700;
 	line-height: 1.1;
+	white-space: nowrap;
 	text-shadow: 0 2px 14px rgba(0, 0, 0, 0.14);
 }
 
@@ -3161,7 +3162,6 @@ nav a.nav-cta:hover {
 .itinerary-open {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
 	min-height: 42px;
 	padding: 10px 16px;
 	border: 1px solid rgba(42, 42, 42, 0.16);
@@ -3404,6 +3404,7 @@ nav a.nav-cta:hover {
 	}
 
 	.itinerary-card-cover {
+		height: 160px;
 		min-height: 160px;
 	}
 
@@ -3475,6 +3476,7 @@ nav a.nav-cta:hover {
 	}
 
 	.itinerary-card-cover {
+		height: 145px;
 		min-height: 145px;
 		padding: 22px;
 	}

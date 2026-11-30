@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /about-tooplate.html
+
+Sitemap: https://www.ghoomsafar.com/sitemap.xml
